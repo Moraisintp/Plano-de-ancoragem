@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Plano de Ancoragem - Ômega Service</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --border-dark: #1e293b;
+      --bg-outer: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-outer);
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* A4 Sheet Container */
+    .a4-wrapper {
+      padding: 76px 12px 32px 12px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      padding: 8mm 10mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Spreadsheet-like Table Styling */
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 6px;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .sheet-table th,
+    .sheet-table td {
+      border: 1px solid #334155;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+
+    .section-header {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 10.5px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 4px 6px !important;
+    }
+
+    .field-label {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .sheet-input,
+    .sheet-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      color: #0f172a;
+      padding: 1px 2px;
+      resize: none;
+    }
+
+    .sheet-input:focus,
+    .sheet-textarea:focus {
+      background-color: #f0f9ff;
+      border-radius: 2px;
+    }
+
+    .photo-card {
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      background: #f8fafc;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 145px;
+    }
+
+    .photo-preview-box {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .photo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .signature-box {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      border-bottom: 1px solid #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .signature-box img,
+    .signature-box svg {
+      max-height: 74px;
+      max-width: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 640px) {
+      .a4-wrapper {
+        padding: 112px 6px 20px 6px;
+      }
+      .a4-sheet {
+        padding: 10px 8px;
+        min-height: auto;
+      }
+    }
+
+    /* Strict Single-Page A4 Print Styles */
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .a4-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        min-height: auto !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        border-radius: 0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .photo-card {
+        border: 1px solid #334155 !important;
+        background: #ffffff !important;
+        min-height: 132px !important;
+      }
+
+      .photo-preview-box {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+
+      .photo-empty-text {
+        display: none !important;
+      }
+
+      .sheet-input:focus,
+      .sheet-textarea:focus {
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Top Toolbar (Hidden on Print / PDF) -->
+  <header class="no-print fixed top-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-700 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-[#0f4c81] flex items-center justify-center font-extrabold text-sm shadow">Ω</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight">Plano de Ancoragem</h1>
+          <p id="saveStatus" class="text-[11px] text-emerald-400 leading-tight">✓ Pronto para preenchimento</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btnSavePdf" class="px-3 py-1.5 rounded-lg bg-[#0f4c81] hover:bg-sky-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow">
+          <span>📄</span> Salvar PDF (A4)
+        </button>
+        <button type="button" id="btnWhatsApp" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow">
+          <span>📲</span> WhatsApp
+        </button>
+        <button type="button" id="btnPrint" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <span>🖨️</span> Imprimir
+        </button>
+        <button type="button" id="btnClearAll" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+          <span>🗑️</span> Limpar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700"></div>
+
+  <!-- Main A4 Sheet Wrapper -->
+  <main class="a4-wrapper">
+    <article id="a4-document" class="a4-sheet">
+      <div>
+        <!-- Document Header -->
+        <table class="sheet-table">
+          <tbody>
+            <tr>
+              <td style="width: 24%; vertical-align: middle; text-align: center; background: #f8fafc;">
+                <div style="font-weight: 800; font-size: 13px; color: #0f4c81; letter-spacing: 0.04em;">ÔMEGA SERVICE</div>
+                <div style="font-size: 8.5px; color: #475569; font-weight: 600;">ACESSO POR CORDAS</div>
+              </td>
+              <td style="width: 56%; vertical-align: middle; text-align: center;">
+                <div style="font-size: 17px; font-weight: 800; color: #0f4c81; letter-spacing: 0.04em;">PLANO DE ANCORAGEM</div>
+                <div style="font-size: 8.5px; color: #475569; font-weight: 600;">NR-35 / ABNT NBR 15595</div>
+              </td>
+              <td style="width: 20%; vertical-align: middle; font-size: 9px;">
+                <span class="field-label">Data</span>
+                <input type="text" id="fieldData" data-field="data" class="sheet-input font-semibold" placeholder="__/__/____" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Section 1: Dados da Atividade -->
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th colspan="3" class="section-header">1 - DADOS DA ATIVIDADE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="width: 34%;">
+                <span class="field-label">Serviço Complexo (NBR 15595)?</span>
+                <div class="flex items-center gap-4 pt-0.5 text-[11px] font-semibold">
+                  <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" id="chkComplexoSim" class="w-3.5 h-3.5 accent-[#0f4c81]" /> SIM
+                  </label>
+                  <label class="flex items-center gap-1 cursor-pointer">
+                    <input type="checkbox" id="chkComplexoNao" class="w-3.5 h-3.5 accent-[#0f4c81]" /> NÃO
+                  </label>
+                </div>
+              </td>
+              <td colspan="2" style="width: 66%;">
+                <span class="field-label">Serviço</span>
+                <input type="text" id="fieldServico" data-field="servico" class="sheet-input font-medium" placeholder="Ex.: Inspeção / Manutenção / Pintura em altura" />
+              </td>
+            </tr>
+            <tr>
+              <td colspan="3">
+                <span class="field-label">Descrição da Atividade</span>
+                <textarea id="fieldDescricao" data-field="descricao" rows="2" class="sheet-textarea" placeholder="Descreva resumidamente o escopo da atividade..."></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 34%;">
+                <span class="field-label">Período do Serviço</span>
+                <input type="text" id="fieldPeriodo" data-field="periodo" class="sheet-input" placeholder="Ex.: 08:00 às 17:00" />
+              </td>
+              <td style="width: 33%;">
+                <span class="field-label">OM (Ordem de Manutenção)</span>
+                <input type="text" id="fieldOm" data-field="om" class="sheet-input" placeholder="Nº da OM" />
+              </td>
+              <td style="width: 33%;">
+                <span class="field-label">Ponto de Ambulância</span>
+                <input type="text" id="fieldAmbulancia" data-field="ambulancia" class="sheet-input" placeholder="Local de encontro" />
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2">
+                <span class="field-label">Área</span>
+                <input type="text" id="fieldArea" data-field="area" class="sheet-input" placeholder="Ex.: Área 120 / Galpão / Torre" />
+              </td>
+              <td>
+                <span class="field-label">Equipamento</span>
+                <input type="text" id="fieldEquipamento" data-field="equipamento" class="sheet-input" placeholder="TAG / Nome do equipamento" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Section 2: Detalhes do Plano de Ancoragem -->
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th class="section-header">2 - DETALHES DO PLANO DE ANCORAGEM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="field-label">Definição dos Pontos de Ancoragem</span>
+                <textarea id="fieldDefinicao" data-field="definicao" rows="2" class="sheet-textarea font-medium"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="field-label">Métodos a Serem Utilizados</span>
+                <textarea id="fieldMetodos" data-field="metodos" rows="2" class="sheet-textarea font-medium"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <span class="field-label">Roteiro de Acesso</span>
+                <textarea id="fieldRoteiro" data-field="roteiro" rows="2" class="sheet-textarea"></textarea>
+              </td>
+            </tr>
+            <tr>
+              <td style="background: #f1f5f9; font-size: 9.5px; font-weight: 700; color: #0f4c81; text-align: center; padding: 3px 6px;">
+                NOTA: VERIFICAR NR-35 (INCLUINDO ANEXOS I E II) E NBR-15595
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Section 3: Indicação de Desenhos, Croqui ou Imagens (2x2 Grid) -->
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th class="section-header flex items-center justify-between">
+                <span>3 - INDICAÇÃO DE DESENHOS, CROQUI OU IMAGENS</span>
+                <span class="no-print text-[9px] font-normal opacity-90">Toque na foto para desenhar setas</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 5px;">
+                <div id="photoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Section 4: Observações -->
+        <table class="sheet-table">
+          <thead>
+            <tr>
+              <th class="section-header">4 - OBSERVAÇÕES</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-size: 8.8px; line-height: 1.32; color: #1e293b; padding: 5px 7px;">
+                <p class="mb-1"><strong>a)</strong> Caso haja necessidade de continuidade ou alteração dos pontos de ancoragem durante a execução, o plano deverá ser revisado e revalidado pelo Supervisor N3 responsável.</p>
+                <p class="mb-1"><strong>b)</strong> Exemplos de elementos estruturais passíveis de uso como ancoragem (após inspeção visual): torres metálicas, vigas, perfis (I, U, H), suportes estruturais, treliças e olhais certificados.</p>
+                <p class="mb-1"><strong>c)</strong> Em caso de dúvida quanto à resistência estrutural do ponto selecionado, a estrutura deverá ser avaliada por Profissional Legalmente Habilitado (PLH) antes da utilização.</p>
+                <p class="mb-0"><strong>d)</strong> Todos os pontos de ancoragem devem assegurar integridade estrutural e suportar carga mínima de <strong>15 kN (1,5 t)</strong> conforme exigências da NR-35 e ABNT NBR 15595.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Signatures Block -->
+      <table class="sheet-table" style="margin-bottom: 0;">
+        <thead>
+          <tr>
+            <th colspan="2" class="section-header">ASSINATURAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <!-- TST Signature -->
+            <td style="width: 50%; padding: 6px 10px 4px 10px; text-align: center;">
+              <div id="tstSignBox" class="signature-box" title="Clique para assinar">
+                <span id="tstSignPlaceholder" class="no-print text-[10px] text-slate-400 italic">Toque aqui para assinar</span>
+                <img id="tstSignImg" class="hidden" alt="Assinatura TST" />
+              </div>
+              <div style="font-size: 9.5px; font-weight: 700; color: #0f172a;">Assinatura do Tec. Seg. Trabalho:</div>
+              <div class="no-print mt-1 flex justify-center gap-2">
+                <button type="button" id="btnSignTst" class="px-2 py-0.5 text-[10px] bg-slate-200 hover:bg-slate-300 rounded font-medium">Assinar</button>
+                <button type="button" id="btnClearTst" class="px-2 py-0.5 text-[10px] bg-rose-100 hover:bg-rose-200 text-rose-700 rounded font-medium">Limpar</button>
+              </div>
+            </td>
+
+            <!-- Supervisor N3 Signature & Stamp -->
+            <td style="width: 50%; padding: 6px 10px 4px 10px; text-align: center;">
+              <div id="supSignBox" class="signature-box" style="cursor: default;">
+                <!-- Default crisp transparent SVG stamp & blue signature -->
+                <svg id="supDefaultSvg" viewBox="0 0 360 125" xmlns="http://www.w3.org/2000/svg" aria-label="Assinatura e Carimbo Henrique Sacramento Supervisor N3 3/79698">
+                  <g fill="#2b2d30" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+                    <text x="180" y="38" font-size="25" font-weight="700" letter-spacing="0.4">Henrique Sacramento</text>
+                    <text x="180" y="64" font-size="20" font-weight="600">Supervisor N3</text>
+                    <text x="180" y="88" font-size="18" font-weight="600" letter-spacing="0.8">3/79698</text>
+                  </g>
+                  <!-- Blue ink rubrica overlay -->
+                  <path d="M52 78 C36 42, 118 26, 205 18 C258 14, 286 24, 266 44 C244 66, 174 84, 128 84 C96 84, 126 52, 184 36 C214 28, 224 4, 204 42 C188 74, 152 94, 134 98 C122 101, 146 104, 154 114"
+                        fill="none" stroke="#1e2980" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+                  <path d="M232 10 C216 32, 198 54, 182 70"
+                        fill="none" stroke="#1e2980" stroke-width="2.8" stroke-linecap="round" opacity="0.9" />
+                </svg>
+                <img id="supCustomImg" class="hidden" alt="Assinatura Supervisor N3" />
+              </div>
+              <div style="font-size: 9.5px; font-weight: 700; color: #0f172a;">Assinatura do Supervisor N3 (elaboração):</div>
+              <div class="no-print mt-1 flex flex-wrap justify-center gap-1.5">
+                <button type="button" id="btnToggleSupStamp" class="px-2 py-0.5 text-[10px] bg-slate-200 hover:bg-slate-300 rounded font-medium">Ocultar Carimbo</button>
+                <label class="px-2 py-0.5 text-[10px] bg-sky-100 hover:bg-sky-200 text-[#0f4c81] rounded font-medium cursor-pointer">
+                  Trocar foto (remove fundo)
+                  <input type="file" id="supPhotoInput" accept="image/*" class="hidden" />
+                </label>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+  </main>
+
+  <!-- Hidden File Inputs for Photo Slots -->
+  <input type="file" id="slotFileGallery" accept="image/*" class="hidden" />
+  <input type="file" id="slotFileCamera" accept="image/*" capture="environment" class="hidden" />
+
+  <!-- Photo Annotation Modal -->
+  <div id="annoModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/90 flex flex-col">
+    <div class="bg-slate-900 border-b border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-white">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-sm">Editar Setas na Foto</span>
+        <span id="annoSlotLabel" class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-200">Foto 1</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="annoUndo" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-semibold">↩ Desfazer</button>
+        <button type="button" id="annoClear" class="px-2.5 py-1 rounded bg-rose-700 hover:bg-rose-600 text-xs font-semibold">Limpar</button>
+        <button type="button" id="annoCancel" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-600 text-xs font-semibold">Cancelar</button>
+        <button type="button" id="annoSave" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">✓ Salvar</button>
+      </div>
+    </div>
+
+    <!-- Tools Bar -->
+    <div class="bg-slate-800 border-b border-slate-700 px-3 py-2 flex flex-wrap items-center justify-center gap-3 text-white text-xs">
+      <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg">
+        <button type="button" data-tool="arrow" class="anno-tool-btn px-2.5 py-1 rounded bg-[#0f4c81] font-semibold">➜ Seta</button>
+        <button type="button" data-tool="circle" class="anno-tool-btn px-2.5 py-1 rounded hover:bg-slate-700 font-semibold">◯ Círculo</button>
+        <button type="button" data-tool="text" class="anno-tool-btn px-2.5 py-1 rounded hover:bg-slate-700 font-semibold">T Texto</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <input type="text" id="annoTextInput" value="P1" maxlength="14" class="w-20 px-2 py-1 rounded bg-slate-900 border border-slate-600 text-white text-xs" placeholder="Ex: P1" title="Texto do rótulo" />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" data-color="#ef4444" class="anno-color-btn w-6 h-6 rounded-full bg-red-500 ring-2 ring-white ring-offset-2 ring-offset-slate-800" title="Vermelho"></button>
+        <button type="button" data-color="#eab308" class="anno-color-btn w-6 h-6 rounded-full bg-yellow-400" title="Amarelo"></button>
+        <button type="button" data-color="#22c55e" class="anno-color-btn w-6 h-6 rounded-full bg-green-500" title="Verde"></button>
+        <button type="button" data-color="#2563eb" class="anno-color-btn w-6 h-6 rounded-full bg-blue-600" title="Azul"></button>
+        <button type="button" data-color="#000000" class="anno-color-btn w-6 h-6 rounded-full bg-black border border-slate-400" title="Preto"></button>
+      </div>
+    </div>
+
+    <!-- Canvas Area -->
+    <div class="flex-1 overflow-hidden flex items-center justify-center p-2">
+      <canvas id="annoCanvas" class="max-w-full max-h-full bg-black rounded shadow-2xl touch-none cursor-crosshair"></canvas>
+    </div>
+  </div>
+
+  <!-- Signature Canvas Modal (TST) -->
+  <div id="signModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-[#0f4c81] text-white px-4 py-2.5 flex items-center justify-between">
+        <h2 class="font-bold text-sm">Assinatura — Téc. Seg. Trabalho</h2>
+        <button type="button" id="signModalClose" class="text-white/80 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-3 bg-slate-50">
+        <canvas id="signCanvas" class="w-full h-44 bg-white border border-slate-300 rounded-lg touch-none cursor-crosshair"></canvas>
+        <p class="text-[11px] text-slate-500 text-center mt-1.5">Assine com o dedo ou mouse no espaço acima</p>
+      </div>
+      <div class="px-4 py-2.5 bg-white border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" id="signModalClear" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-semibold">Limpar</button>
+        <button type="button" id="signModalSave" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Salvar Assinatura</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'omega_plano_ancoragem_v2';
+
+      const DEFAULTS = {
+        data: new Date().toLocaleDateString('pt-BR'),
+        complexo: 'nao',
+        servico: '',
+        descricao: '',
+        periodo: '',
+        om: '',
+        ambulancia: '',
+        area: '',
+        equipamento: '',
+        definicao: 'AS ANCORAGENS SERÃO INSTALADAS EM VIGAS, PERFIS (U, I, H), COM SUSTENTAÇÃO MÍNIMA DE 15KN POR DOIS PONTOS DISTINTOS.',
+        metodos: 'PROGRESSÃO, ASCENSÃO E DESCENSÃO VERTICAL, IÇAMENTO 2:1, 3:1, 4:1 COM O USO DE TÉCNICAS DE ACESSO POR CORDAS.',
+        roteiro: 'Ascensão por escadas presentes no Equipamento, Andaimes, Progressão vertical e horizontal pela estrutura metálica até os pontos para montagem do acesso e execução da atividade.',
+        photos: [
+          { original: null, annotated: null, caption: '' },
+          { original: null, annotated: null, caption: '' },
+          { original: null, annotated: null, caption: '' },
+          { original: null, annotated: null, caption: '' }
+        ],
+        tstSign: null,
+        supVisible: true,
+        supCustomImg: null
+      };
+
+      let state = loadState();
+      let saveTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone ? structuredClone(DEFAULTS) : JSON.parse(JSON.stringify(DEFAULTS));
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULTS,
+            ...parsed,
+            photos: Array.isArray(parsed.photos) && parsed.photos.length === 4 ? parsed.photos : JSON.parse(JSON.stringify(DEFAULTS.photos))
+          };
+        } catch (err) {
+          return JSON.parse(JSON.stringify(DEFAULTS));
+        }
+      }
+
+      function saveState(immediate = false) {
+        const exec = () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            setStatus('✓ Salvo automaticamente', 'text-emerald-400');
+          } catch (err) {
+            setStatus('⚠ Memória cheia (remova fotos)', 'text-amber-400');
+          }
+        };
+        if (immediate) {
+          clearTimeout(saveTimer);
+          exec();
+          return;
+        }
+        setStatus('Salvando...', 'text-sky-300');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(exec, 260);
+      }
+
+      function setStatus(text, colorClass) {
+        const el = document.getElementById('saveStatus');
+        if (!el) return;
+        el.textContent = text;
+        el.className = `text-[11px] leading-tight ${colorClass}`;
+      }
+
+      function showToast(msg, duration = 2600) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('hidden'), duration);
+      }
+
+      // Bind Form Fields
+      function syncFormFromState() {
+        document.querySelectorAll('[data-field]').forEach((el) => {
+          const key = el.dataset.field;
+          el.value = state[key] ?? '';
+        });
+
+        const sim = document.getElementById('chkComplexoSim');
+        const nao = document.getElementById('chkComplexoNao');
+        sim.checked = state.complexo === 'sim';
+        nao.checked = state.complexo === 'nao';
+
+        renderPhotos();
+        renderSignatures();
+      }
+
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        el.addEventListener('input', () => {
+          state[el.dataset.field] = el.value;
+          saveState();
+        });
+      });
+
+      document.getElementById('chkComplexoSim').addEventListener('change', (e) => {
+        state.complexo = e.target.checked ? 'sim' : '';
+        document.getElementById('chkComplexoNao').checked = false;
+        saveState();
+      });
+      document.getElementById('chkComplexoNao').addEventListener('change', (e) => {
+        state.complexo = e.target.checked ? 'nao' : '';
+        document.getElementById('chkComplexoSim').checked = false;
+        saveState();
+      });
+
+      // Photo Grid 2x2
+      let pendingSlot = 0;
+      const galleryInput = document.getElementById('slotFileGallery');
+      const cameraInput = document.getElementById('slotFileCamera');
+
+      function renderPhotos() {
+        const grid = document.getElementById('photoGrid');
+        grid.innerHTML = '';
+
+        state.photos.forEach((slot, idx) => {
+          const imgSrc = slot.annotated || slot.original;
+          const card = document.createElement('div');
+          card.className = 'photo-card';
+
+          const preview = document.createElement('div');
+          preview.className = 'photo-preview-box';
+          if (imgSrc) {
+            const img = document.createElement('img');
+            img.src = imgSrc;
+            img.alt = `Ponto de ancoragem ${idx + 1}`;
+            preview.appendChild(img);
+            preview.addEventListener('click', () => openAnnotator(idx));
+          } else {
+            const span = document.createElement('span');
+            span.className = 'photo-empty-text text-[10px] text-slate-500 font-medium text-center px-2';
+            span.textContent = `Foto ${idx + 1} — Adicione da câmera ou galeria`;
+            preview.appendChild(span);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'no-print flex flex-wrap items-center justify-between gap-1 mt-1';
+
+          const leftBtns = document.createElement('div');
+          leftBtns.className = 'flex items-center gap-1';
+
+          const btnCam = document.createElement('button');
+          btnCam.type = 'button';
+          btnCam.className = 'px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-semibold';
+          btnCam.textContent = '📷 Câmera';
+          btnCam.onclick = () => { pendingSlot = idx; cameraInput.value = ''; cameraInput.click(); };
+
+          const btnGal = document.createElement('button');
+          btnGal.type = 'button';
+          btnGal.className = 'px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-semibold';
+          btnGal.textContent = '🖼️ Galeria';
+          btnGal.onclick = () => { pendingSlot = idx; galleryInput.value = ''; galleryInput.click(); };
+
+          leftBtns.append(btnCam, btnGal);
+
+          const rightBtns = document.createElement('div');
+          rightBtns.className = 'flex items-center gap-1';
+          if (imgSrc) {
+            const btnEdit = document.createElement('button');
+            btnEdit.type = 'button';
+            btnEdit.className = 'px-1.5 py-0.5 rounded bg-[#0f4c81] hover:bg-sky-700 text-white text-[10px] font-semibold';
+            btnEdit.textContent = '➜ Setas';
+            btnEdit.onclick = () => openAnnotator(idx);
+
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'px-1.5 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-semibold';
+            btnDel.textContent = '✕';
+            btnDel.title = 'Remover foto';
+            btnDel.onclick = () => {
+              state.photos[idx].original = null;
+              state.photos[idx].annotated = null;
+              saveState(true);
+              renderPhotos();
+            };
+            rightBtns.append(btnEdit, btnDel);
+          }
+
+          actions.append(leftBtns, rightBtns);
+
+          const caption = document.createElement('input');
+          caption.type = 'text';
+          caption.className = 'sheet-input mt-1 border-t border-slate-300 pt-1 text-[10px]';
+          caption.placeholder = `Legenda / Ponto ${idx + 1} (ex.: Viga H - 15 kN)`;
+          caption.value = slot.caption || '';
+          caption.addEventListener('input', () => {
+            state.photos[idx].caption = caption.value;
+            saveState();
+          });
+
+          card.append(preview, actions, caption);
+          grid.appendChild(card);
+        });
+      }
+
+      function handlePhotoUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1100;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.8);
+            state.photos[pendingSlot].original = dataUrl;
+            state.photos[pendingSlot].annotated = null;
+            saveState(true);
+            renderPhotos();
+            openAnnotator(pendingSlot);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      galleryInput.addEventListener('change', (e) => handlePhotoUpload(e.target.files[0]));
+      cameraInput.addEventListener('change', (e) => handlePhotoUpload(e.target.files[0]));
+
+      // Photo Annotator Canvas (Pointer Events Unified)
+      const annoModal = document.getElementById('annoModal');
+      const annoCanvas = document.getElementById('annoCanvas');
+      const annoCtx = annoCanvas.getContext('2d');
+      let annoSlot = 0;
+      let annoBaseImg = null;
+      let annoTool = 'arrow';
+      let annoColor = '#ef4444';
+      let annoShapes = [];
+      let isDrawing = false;
+      let startPt = { x: 0, y: 0 };
+      let currentPt = { x: 0, y: 0 };
+
+      function openAnnotator(idx) {
+        const src = state.photos[idx].original || state.photos[idx].annotated;
+        if (!src) return;
+        annoSlot = idx;
+        annoShapes = [];
+        document.getElementById('annoSlotLabel').textContent = `Foto ${idx + 1}`;
+        annoModal.classList.remove('hidden');
+
+        const img = new Image();
+        img.onload = () => {
+          annoBaseImg = img;
+          annoCanvas.width = img.width;
+          annoCanvas.height = img.height;
+          redrawAnnotator();
+        };
+        img.src = src;
+      }
+
+      function drawShape(ctx, s) {
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.fillStyle = s.color;
+        const lw = Math.max(4, Math.round(annoCanvas.width / 170));
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (s.type === 'arrow') {
+          const headLen = lw * 3.8;
+          const angle = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+          ctx.beginPath();
+          ctx.moveTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(s.x2, s.y2);
+          ctx.lineTo(s.x2 - headLen * Math.cos(angle - Math.PI / 6), s.y2 - headLen * Math.sin(angle - Math.PI / 6));
+          ctx.lineTo(s.x2 - headLen * Math.cos(angle + Math.PI / 6), s.y2 - headLen * Math.sin(angle + Math.PI / 6));
+          ctx.closePath();
+          ctx.fill();
+        } else if (s.type === 'circle') {
+          const r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+          ctx.beginPath();
+          ctx.arc(s.x1, s.y1, r, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (s.type === 'text') {
+          const fontSize = Math.max(22, Math.round(annoCanvas.width / 26));
+          ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+          const metrics = ctx.measureText(s.text);
+          const pad = Math.round(fontSize * 0.25);
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.fillRect(s.x1 - pad, s.y1 - fontSize, metrics.width + pad * 2, fontSize + pad * 1.4);
+          ctx.fillStyle = s.color;
+          ctx.fillText(s.text, s.x1, s.y1);
+        }
+        ctx.restore();
+      }
+
+      function redrawAnnotator(previewShape = null) {
+        if (!annoBaseImg) return;
+        annoCtx.clearRect(0, 0, annoCanvas.width, annoCanvas.height);
+        annoCtx.drawImage(annoBaseImg, 0, 0);
+        annoShapes.forEach((s) => drawShape(annoCtx, s));
+        if (previewShape) drawShape(annoCtx, previewShape);
+      }
+
+      function getCanvasPt(e) {
+        const rect = annoCanvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (annoCanvas.width / rect.width),
+          y: (e.clientY - rect.top) * (annoCanvas.height / rect.height)
+        };
+      }
+
+      annoCanvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        try { annoCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        const pt = getCanvasPt(e);
+
+        if (annoTool === 'text') {
+          const text = (document.getElementById('annoTextInput').value || 'P1').trim();
+          annoShapes.push({ type: 'text', x1: pt.x, y1: pt.y, text, color: annoColor });
+          redrawAnnotator();
+          return;
+        }
+        isDrawing = true;
+        startPt = pt;
+        currentPt = pt;
+      });
+
+      annoCanvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        currentPt = getCanvasPt(e);
+        redrawAnnotator({ type: annoTool, x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color: annoColor });
+      });
+
+      function endAnnoDraw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        try { annoCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        isDrawing = false;
+        if (Math.hypot(currentPt.x - startPt.x, currentPt.y - startPt.y) > 8) {
+          annoShapes.push({ type: annoTool, x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color: annoColor });
+        }
+        redrawAnnotator();
+      }
+      annoCanvas.addEventListener('pointerup', endAnnoDraw);
+      annoCanvas.addEventListener('pointercancel', endAnnoDraw);
+
+      document.querySelectorAll('.anno-tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          annoTool = btn.dataset.tool;
+          document.querySelectorAll('.anno-tool-btn').forEach((b) => b.classList.remove('bg-[#0f4c81]'));
+          btn.classList.add('bg-[#0f4c81]');
+        });
+      });
+
+      document.querySelectorAll('.anno-color-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          annoColor = btn.dataset.color;
+          document.querySelectorAll('.anno-color-btn').forEach((b) => b.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-slate-800'));
+          btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-slate-800');
+        });
+      });
+
+      document.getElementById('annoUndo').onclick = () => { annoShapes.pop(); redrawAnnotator(); };
+      document.getElementById('annoClear').onclick = () => { annoShapes = []; redrawAnnotator(); };
+      document.getElementById('annoCancel').onclick = () => annoModal.classList.add('hidden');
+      document.getElementById('annoSave').onclick = () => {
+        state.photos[annoSlot].annotated = annoCanvas.toDataURL('image/jpeg', 0.85);
+        saveState(true);
+        renderPhotos();
+        annoModal.classList.add('hidden');
+        showToast('Anotações salvas na foto!');
+      };
+
+      // Signatures (TST + Supervisor N3)
+      function renderSignatures() {
+        const tstImg = document.getElementById('tstSignImg');
+        const tstPlaceholder = document.getElementById('tstSignPlaceholder');
+        if (state.tstSign) {
+          tstImg.src = state.tstSign;
+          tstImg.classList.remove('hidden');
+          tstPlaceholder.classList.add('hidden');
+        } else {
+          tstImg.classList.add('hidden');
+          tstPlaceholder.classList.remove('hidden');
+        }
+
+        const supSvg = document.getElementById('supDefaultSvg');
+        const supCustom = document.getElementById('supCustomImg');
+        const btnToggle = document.getElementById('btnToggleSupStamp');
+
+        if (!state.supVisible) {
+          supSvg.classList.add('hidden');
+          supCustom.classList.add('hidden');
+          btnToggle.textContent = 'Exibir Carimbo';
+        } else if (state.supCustomImg) {
+          supSvg.classList.add('hidden');
+          supCustom.src = state.supCustomImg;
+          supCustom.classList.remove('hidden');
+          btnToggle.textContent = 'Ocultar Carimbo';
+        } else {
+          supCustom.classList.add('hidden');
+          supSvg.classList.remove('hidden');
+          btnToggle.textContent = 'Ocultar Carimbo';
+        }
+      }
+
+      // TST Signature Modal
+      const signModal = document.getElementById('signModal');
+      const signCanvas = document.getElementById('signCanvas');
+      const signCtx = signCanvas.getContext('2d');
+      let signDrawing = false;
+
+      function openSignModal() {
+        signModal.classList.remove('hidden');
+        const rect = signCanvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        signCanvas.width = Math.round((rect.width || 380) * dpr);
+        signCanvas.height = Math.round((rect.height || 176) * dpr);
+        signCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        signCtx.clearRect(0, 0, rect.width || 380, rect.height || 176);
+        signCtx.strokeStyle = '#0f172a';
+        signCtx.lineWidth = 2.4;
+        signCtx.lineCap = 'round';
+        signCtx.lineJoin = 'round';
+      }
+
+      document.getElementById('tstSignBox').onclick = openSignModal;
+      document.getElementById('btnSignTst').onclick = openSignModal;
+      document.getElementById('btnClearTst').onclick = () => {
+        state.tstSign = null;
+        saveState(true);
+        renderSignatures();
+      };
+      document.getElementById('signModalClose').onclick = () => signModal.classList.add('hidden');
+      document.getElementById('signModalClear').onclick = () => {
+        const rect = signCanvas.getBoundingClientRect();
+        signCtx.clearRect(0, 0, rect.width || 380, rect.height || 176);
+      };
+      document.getElementById('signModalSave').onclick = () => {
+        state.tstSign = signCanvas.toDataURL('image/png');
+        saveState(true);
+        renderSignatures();
+        signModal.classList.add('hidden');
+        showToast('Assinatura do TST salva!');
+      };
+
+      function getSignPt(e) {
+        const rect = signCanvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+      signCanvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        try { signCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        signDrawing = true;
+        const pt = getSignPt(e);
+        signCtx.beginPath();
+        signCtx.moveTo(pt.x, pt.y);
+      });
+      signCanvas.addEventListener('pointermove', (e) => {
+        if (!signDrawing) return;
+        e.preventDefault();
+        const pt = getSignPt(e);
+        signCtx.lineTo(pt.x, pt.y);
+        signCtx.stroke();
+      });
+      const endSign = (e) => {
+        if (!signDrawing) return;
+        signDrawing = false;
+        try { signCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      signCanvas.addEventListener('pointerup', endSign);
+      signCanvas.addEventListener('pointercancel', endSign);
+
+      // Supervisor N3 Stamp Toggle & Background Remover
+      document.getElementById('btnToggleSupStamp').onclick = () => {
+        state.supVisible = !state.supVisible;
+        saveState(true);
+        renderSignatures();
+      };
+
+      document.getElementById('supPhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 700;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (lum > 142) {
+                d[i + 3] = 0; // Transparent background
+              } else {
+                d[i] = Math.max(0, r - 20);
+                d[i + 1] = Math.max(0, g - 20);
+                d[i + 2] = Math.max(0, b - 10);
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            state.supCustomImg = c.toDataURL('image/png');
+            state.supVisible = true;
+            saveState(true);
+            renderSignatures();
+            showToast('Fundo removido e assinatura aplicada!');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // Print, Save PDF (html2pdf.js) & WhatsApp Share
+      function getFileName() {
+        const ref = (state.om || state.area || new Date().toISOString().slice(0, 10)).replace(/[^a-zA-Z0-9_-]/g, '');
+        return `plano-de-ancoragem-${ref || 'omega'}.pdf`;
+      }
+
+      document.getElementById('btnPrint').onclick = () => window.print();
+
+      document.getElementById('btnSavePdf').onclick = async () => {
+        if (!window.html2pdf) {
+          showToast('Modo offline: abrindo impressão A4...');
+          window.print();
+          return;
+        }
+        showToast('Gerando PDF A4...');
+        const el = document.getElementById('a4-document');
+        try {
+          await window.html2pdf().set({
+            margin: [6, 6, 6, 6],
+            filename: getFileName(),
+            image: { type: 'jpeg', quality: 0.94 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(el).save();
+          showToast('PDF A4 salvo com sucesso!');
+        } catch (err) {
+          showToast('Abrindo janela de impressão A4...');
+          window.print();
+        }
+      };
+
+      document.getElementById('btnWhatsApp').onclick = async () => {
+        const summary = [
+          '*PLANO DE ANCORAGEM - ÔMEGA SERVICE*',
+          state.data ? `Data: ${state.data}` : '',
+          state.servico ? `Serviço: ${state.servico}` : '',
+          state.om ? `OM: ${state.om}` : '',
+          state.area ? `Área: ${state.area}` : '',
+          state.equipamento ? `Equipamento: ${state.equipamento}` : '',
+          state.periodo ? `Período: ${state.periodo}` : ''
+        ].filter(Boolean).join('\n');
+
+        if (navigator.share && window.html2pdf) {
+          try {
+            showToast('Preparando PDF para envio...');
+            const el = document.getElementById('a4-document');
+            const blob = await window.html2pdf().set({
+              margin: [6, 6, 6, 6],
+              filename: getFileName(),
+              image: { type: 'jpeg', quality: 0.9 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(el).outputPdf('blob');
+
+            const file = new File([blob], getFileName(), { type: 'application/pdf' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: 'Plano de Ancoragem', text: summary, files: [file] });
+              return;
+            }
+          } catch (_) {
+            // Fallback to WhatsApp Web text share
+          }
+        }
+
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        showToast('Resumo aberto no WhatsApp!');
+      };
+
+      // Clear All
+      document.getElementById('btnClearAll').onclick = () => {
+        state = JSON.parse(JSON.stringify(DEFAULTS));
+        state.data = new Date().toLocaleDateString('pt-BR');
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        syncFormFromState();
+        showToast('Formulário restaurado para o padrão!');
+      };
+
+      // Initialize safely
+      syncFormFromState();
+    })();
+  </script>
+</body>
+</html>
