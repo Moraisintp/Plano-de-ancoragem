@@ -368,6 +368,23 @@
       box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff;
     }
 
+    .anno-size-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+
+    .anno-size-group input[type="range"] {
+      width: 78px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
     .anno-canvas-stage {
       flex: 1;
       overflow: hidden;
@@ -1097,8 +1114,13 @@
         <button type="button" class="anno-tool-btn active" data-tool="arrow">↗ Seta</button>
         <button type="button" class="anno-tool-btn" data-tool="circle">◯ Círculo</button>
         <button type="button" class="anno-tool-btn" data-tool="text">T Texto</button>
+        <button type="button" class="anno-tool-btn" data-tool="move">✋ Mover / Ajustar</button>
       </div>
       <input type="text" id="annoTextInput" class="anno-text-input" value="P1" placeholder="Ex.: P1, 15kN" />
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#e2e8f0;">
+        <span>Tamanho:</span>
+        <input type="range" id="annoSizeRange" min="0.6" max="2.2" step="0.1" value="1" style="width:76px;accent-color:#ef4444;cursor:pointer;" />
+      </label>
       <div class="anno-color-group">
         <button type="button" class="anno-color-btn active" data-color="#ef4444" style="background:#ef4444;" title="Vermelho"></button>
         <button type="button" class="anno-color-btn" data-color="#facc15" style="background:#facc15;" title="Amarelo"></button>
@@ -1629,7 +1651,10 @@
       let annoBaseImg = null;
       let annoTool = 'arrow';
       let annoColor = '#ef4444';
+      let annoSize = 1;
       let annoShapes = [];
+      let selectedIdx = -1;
+      let dragMode = null; // 'draw' | 'move' | 'resize-start' | 'resize-end' | 'resize-radius'
       let isDrawing = false;
       let startPt = { x: 0, y: 0 };
       let currentPt = { x: 0, y: 0 };
@@ -1639,6 +1664,8 @@
         if (!src) return;
         annoSlot = idx;
         annoShapes = [];
+        selectedIdx = -1;
+        dragMode = null;
         document.getElementById('annoSlotLabel').textContent = `Foto ${idx + 1}`;
         annoModal.classList.remove('hidden');
 
@@ -1652,11 +1679,16 @@
         img.src = src;
       }
 
-      function drawShape(ctx, s) {
+      function getHandleRadius() {
+        return Math.max(12, Math.round(annoCanvas.width / 55));
+      }
+
+      function drawShape(ctx, s, isSelected = false) {
         ctx.save();
         ctx.strokeStyle = s.color;
         ctx.fillStyle = s.color;
-        const lw = Math.max(4, Math.round(annoCanvas.width / 170));
+        const sizeFactor = s.size || 1;
+        const lw = Math.max(4, Math.round((annoCanvas.width / 170) * sizeFactor));
         ctx.lineWidth = lw;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -1681,7 +1713,7 @@
           ctx.arc(s.x1, s.y1, r, 0, Math.PI * 2);
           ctx.stroke();
         } else if (s.type === 'text') {
-          const fontSize = Math.max(22, Math.round(annoCanvas.width / 26));
+          const fontSize = Math.max(22, Math.round((annoCanvas.width / 26) * sizeFactor));
           ctx.font = `bold ${fontSize}px Inter, sans-serif`;
           const metrics = ctx.measureText(s.text);
           const pad = Math.round(fontSize * 0.25);
@@ -1690,6 +1722,56 @@
           ctx.fillStyle = s.color;
           ctx.fillText(s.text, s.x1, s.y1);
         }
+
+        // Draw selection outline & draggable resize handles
+        if (isSelected) {
+          const hr = getHandleRadius();
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = Math.max(2, Math.round(annoCanvas.width / 320));
+          ctx.strokeStyle = '#ffffff';
+          if (s.type === 'arrow') {
+            ctx.beginPath();
+            ctx.moveTo(s.x1, s.y1);
+            ctx.lineTo(s.x2, s.y2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            [
+              { x: s.x1, y: s.y1 },
+              { x: s.x2, y: s.y2 }
+            ].forEach((hp) => {
+              ctx.beginPath();
+              ctx.arc(hp.x, hp.y, hr, 0, Math.PI * 2);
+              ctx.fillStyle = '#ffffff';
+              ctx.fill();
+              ctx.lineWidth = 3;
+              ctx.strokeStyle = '#b91c1c';
+              ctx.stroke();
+            });
+          } else if (s.type === 'circle') {
+            const r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+            ctx.beginPath();
+            ctx.arc(s.x1, s.y1, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // Center move handle & outer resize handle
+            const rx = s.x1 + r;
+            const ry = s.y1;
+            ctx.beginPath();
+            ctx.arc(rx, ry, hr, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#b91c1c';
+            ctx.stroke();
+          } else if (s.type === 'text') {
+            const fontSize = Math.max(22, Math.round((annoCanvas.width / 26) * sizeFactor));
+            ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+            const w = ctx.measureText(s.text).width;
+            const pad = Math.round(fontSize * 0.28);
+            ctx.strokeStyle = '#b91c1c';
+            ctx.strokeRect(s.x1 - pad, s.y1 - fontSize - 2, w + pad * 2, fontSize + pad * 1.4 + 4);
+          }
+        }
         ctx.restore();
       }
 
@@ -1697,8 +1779,44 @@
         if (!annoBaseImg) return;
         annoCtx.clearRect(0, 0, annoCanvas.width, annoCanvas.height);
         annoCtx.drawImage(annoBaseImg, 0, 0);
-        annoShapes.forEach((s) => drawShape(annoCtx, s));
-        if (previewShape) drawShape(annoCtx, previewShape);
+        annoShapes.forEach((s, i) => drawShape(annoCtx, s, i === selectedIdx));
+        if (previewShape) drawShape(annoCtx, previewShape, false);
+      }
+
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function hitTestShapes(pt) {
+        const hr = getHandleRadius() * 1.6;
+        for (let i = annoShapes.length - 1; i >= 0; i--) {
+          const s = annoShapes[i];
+          if (s.type === 'arrow') {
+            if (Math.hypot(pt.x - s.x1, pt.y - s.y1) <= hr) return { idx: i, mode: 'resize-start' };
+            if (Math.hypot(pt.x - s.x2, pt.y - s.y2) <= hr) return { idx: i, mode: 'resize-end' };
+            if (distToSegment(pt.x, pt.y, s.x1, s.y1, s.x2, s.y2) <= hr) return { idx: i, mode: 'move' };
+          } else if (s.type === 'circle') {
+            const r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+            if (Math.hypot(pt.x - (s.x1 + r), pt.y - s.y1) <= hr) return { idx: i, mode: 'resize-radius' };
+            const dCenter = Math.hypot(pt.x - s.x1, pt.y - s.y1);
+            if (dCenter <= r + hr * 0.6) return { idx: i, mode: 'move' };
+          } else if (s.type === 'text') {
+            const fontSize = Math.max(22, Math.round((annoCanvas.width / 26) * (s.size || 1)));
+            annoCtx.font = `bold ${fontSize}px Inter, sans-serif`;
+            const w = annoCtx.measureText(s.text).width;
+            const pad = Math.round(fontSize * 0.35);
+            if (pt.x >= s.x1 - pad && pt.x <= s.x1 + w + pad && pt.y >= s.y1 - fontSize - pad && pt.y <= s.y1 + pad) {
+              return { idx: i, mode: 'move' };
+            }
+          }
+        }
+        return null;
       }
 
       function getCanvasPt(e) {
@@ -1715,12 +1833,32 @@
         try { annoCanvas.setPointerCapture(e.pointerId); } catch (_) {}
         const pt = getCanvasPt(e);
 
-        if (annoTool === 'text') {
-          const text = (document.getElementById('annoTextInput').value || 'P1').trim();
-          annoShapes.push({ type: 'text', x1: pt.x, y1: pt.y, text, color: annoColor });
+        if (annoTool === 'move') {
+          const hit = hitTestShapes(pt);
+          if (hit) {
+            selectedIdx = hit.idx;
+            dragMode = hit.mode;
+            isDrawing = true;
+            startPt = pt;
+            currentPt = pt;
+            document.getElementById('annoSizeRange').value = annoShapes[selectedIdx].size || 1;
+          } else {
+            selectedIdx = -1;
+            dragMode = null;
+          }
           redrawAnnotator();
           return;
         }
+
+        if (annoTool === 'text') {
+          const text = (document.getElementById('annoTextInput').value || 'P1').trim();
+          annoShapes.push({ type: 'text', x1: pt.x, y1: pt.y, text, color: annoColor, size: annoSize });
+          selectedIdx = annoShapes.length - 1;
+          redrawAnnotator();
+          return;
+        }
+        selectedIdx = -1;
+        dragMode = 'draw';
         isDrawing = true;
         startPt = pt;
         currentPt = pt;
@@ -1729,29 +1867,70 @@
       annoCanvas.addEventListener('pointermove', (e) => {
         if (!isDrawing) return;
         e.preventDefault();
-        currentPt = getCanvasPt(e);
-        redrawAnnotator({ type: annoTool, x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color: annoColor });
+        const pt = getCanvasPt(e);
+
+        if (dragMode === 'move' && selectedIdx >= 0) {
+          const dx = pt.x - currentPt.x;
+          const dy = pt.y - currentPt.y;
+          const s = annoShapes[selectedIdx];
+          s.x1 += dx;
+          s.y1 += dy;
+          if (s.x2 !== undefined) { s.x2 += dx; s.y2 += dy; }
+          currentPt = pt;
+          redrawAnnotator();
+          return;
+        }
+
+        if (dragMode === 'resize-start' && selectedIdx >= 0) {
+          annoShapes[selectedIdx].x1 = pt.x;
+          annoShapes[selectedIdx].y1 = pt.y;
+          redrawAnnotator();
+          return;
+        }
+
+        if ((dragMode === 'resize-end' || dragMode === 'resize-radius') && selectedIdx >= 0) {
+          annoShapes[selectedIdx].x2 = pt.x;
+          annoShapes[selectedIdx].y2 = pt.y;
+          redrawAnnotator();
+          return;
+        }
+
+        currentPt = pt;
+        redrawAnnotator({ type: annoTool, x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color: annoColor, size: annoSize });
       });
 
       function endAnnoDraw(e) {
         if (!isDrawing) return;
         e.preventDefault();
         try { annoCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
-        isDrawing = false;
-        if (Math.hypot(currentPt.x - startPt.x, currentPt.y - startPt.y) > 8) {
-          annoShapes.push({ type: annoTool, x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color: annoColor });
+        if (dragMode === 'draw' && Math.hypot(currentPt.x - startPt.x, currentPt.y - startPt.y) > 8) {
+          annoShapes.push({ type: annoTool, x1: startPt.x, y1: startPt.y, x2: currentPt.x, y2: currentPt.y, color: annoColor, size: annoSize });
+          selectedIdx = annoShapes.length - 1;
         }
+        isDrawing = false;
+        dragMode = null;
         redrawAnnotator();
       }
 
       annoCanvas.addEventListener('pointerup', endAnnoDraw);
       annoCanvas.addEventListener('pointercancel', endAnnoDraw);
 
+      document.getElementById('annoSizeRange').addEventListener('input', (e) => {
+        annoSize = parseFloat(e.target.value) || 1;
+        if (selectedIdx >= 0 && annoShapes[selectedIdx]) {
+          annoShapes[selectedIdx].size = annoSize;
+          redrawAnnotator();
+        }
+      });
+
       document.querySelectorAll('.anno-tool-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           annoTool = btn.dataset.tool;
+          if (annoTool !== 'move') selectedIdx = -1;
           document.querySelectorAll('.anno-tool-btn').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
+          annoCanvas.style.cursor = annoTool === 'move' ? 'grab' : 'crosshair';
+          redrawAnnotator();
         });
       });
 
@@ -1760,13 +1939,19 @@
           annoColor = btn.dataset.color;
           document.querySelectorAll('.anno-color-btn').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
+          if (selectedIdx >= 0 && annoShapes[selectedIdx]) {
+            annoShapes[selectedIdx].color = annoColor;
+            redrawAnnotator();
+          }
         });
       });
 
-      document.getElementById('annoUndo').onclick = () => { annoShapes.pop(); redrawAnnotator(); };
-      document.getElementById('annoClear').onclick = () => { annoShapes = []; redrawAnnotator(); };
+      document.getElementById('annoUndo').onclick = () => { annoShapes.pop(); selectedIdx = -1; redrawAnnotator(); };
+      document.getElementById('annoClear').onclick = () => { annoShapes = []; selectedIdx = -1; redrawAnnotator(); };
       document.getElementById('annoCancel').onclick = () => annoModal.classList.add('hidden');
       document.getElementById('annoSave').onclick = () => {
+        selectedIdx = -1;
+        redrawAnnotator();
         state.photos[annoSlot].annotated = annoCanvas.toDataURL('image/jpeg', 0.78);
         saveState(true);
         renderPhotos();
