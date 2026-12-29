@@ -655,6 +655,17 @@
       border-bottom: 1px solid #0f172a;
       margin-bottom: 4px;
       background: transparent;
+      overflow: visible;
+    }
+
+    .signature-box img {
+      max-height: 80px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
     }
 
     .signature-box img,
@@ -872,9 +883,8 @@
         <table class="sheet-table">
           <tbody>
             <tr>
-              <td style="width: 24%; vertical-align: middle; text-align: center; background: #fef2f2;">
-                <div style="font-weight: 800; font-size: 13px; color: #b91c1c; letter-spacing: 0.04em;">ÔMEGA SERVICE</div>
-                <div style="font-size: 8px; color: #991b1b; font-weight: 600;">ACESSO POR CORDAS</div>
+              <td style="width: 24%; vertical-align: middle; text-align: center; background: #ffffff; padding: 3px 4px;">
+                <img id="omega-logo-img" alt="OMEGA SERVICE" style="max-height: 46px; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto;" />
               </td>
               <td style="width: 54%; vertical-align: middle; text-align: center; background: #b91c1c; color: #ffffff;">
                 <div style="font-size: 17px; font-weight: 800; letter-spacing: 0.04em;">PLANO DE ANCORAGEM</div>
@@ -1044,44 +1054,10 @@
               </div>
             </td>
 
-            <!-- Supervisor N3 Signature & Stamp (Updated SVG matching WhatsApp Image 2026-12-29 at 16.29.52.jpeg) -->
+            <!-- Supervisor N3 Signature & Stamp (PNG Data URL rendered via offscreen canvas for 100% html2canvas/PDF compatibility) -->
             <td style="width: 50%; padding: 4px 10px 6px 10px; text-align: center;">
               <div id="supSignBox" class="signature-box" style="cursor: default;">
-                <svg id="supDefaultSvg" viewBox="0 0 420 148" xmlns="http://www.w3.org/2000/svg" aria-label="Assinatura e Carimbo Henrique Sacramento Supervisor N3 3/79698">
-                  <!-- Stamped black serif text -->
-                  <g fill="#262626" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" opacity="0.92">
-                    <text x="208" y="42" font-size="30" font-weight="700" letter-spacing="0.3">Henrique Sacramento</text>
-                    <text x="210" y="72" font-size="25" font-weight="600" letter-spacing="0.4">Supervisor N3</text>
-                    <text x="210" y="99" font-size="22" font-weight="600" letter-spacing="1">3/79698</text>
-                  </g>
-                  <!-- Sweeping blue ballpoint pen signature matching newly attached image -->
-                  <g fill="none" stroke="#1e2282" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
-                    <!-- Main sweeping 'S' loop on left curving under 3/79698 and slashing up-right through Sacramento & N3 -->
-                    <path d="M126 52
-                             C92 60, 68 82, 82 96
-                             C96 109, 134 78, 152 78
-                             C164 78, 146 98, 118 116
-                             C94 132, 74 140, 62 144"
-                          stroke-width="4.2" />
-                    <!-- Upward diagonal flourish through 3/79698, Sacramento and N3 -->
-                    <path d="M150 92
-                             C168 92, 186 68, 210 64
-                             C220 62, 212 78, 224 76
-                             C238 74, 246 58, 260 62
-                             C272 65, 294 50, 326 30
-                             C352 14, 378 16, 386 30
-                             C392 42, 358 62, 318 76
-                             C290 86, 272 90, 264 88"
-                          stroke-width="3.6" />
-                    <!-- High sharp downward diagonal slash crossing 'Sacramento' and 'N3' -->
-                    <path d="M350 10 C328 32, 304 54, 282 72"
-                          stroke-width="3.8" />
-                    <!-- Subtle right connecting return stroke -->
-                    <path d="M300 44 C332 34, 368 30, 384 36"
-                          stroke-width="2.6" />
-                  </g>
-                </svg>
-                <img id="supCustomImg" class="hidden" alt="Assinatura Supervisor N3" />
+                <img id="n3-sig-img" alt="Assinatura Henrique Sacramento - Supervisor N3" style="max-height: 80px; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block;" />
               </div>
               <div class="sign-label">Assinatura do Supervisor N3 (elaboração):</div>
               <div class="no-print sign-actions">
@@ -1098,77 +1074,229 @@
     </article>
   </main>
 
-  <!-- Hidden File Inputs for Photo Slots -->
+  <!-- Hidden file inputs for photo slots -->
   <input type="file" id="slotFileGallery" accept="image/*" class="hidden" />
   <input type="file" id="slotFileCamera" accept="image/*" capture="environment" class="hidden" />
 
-  <!-- Photo Annotation Modal (Full Screen) -->
+  <!-- Photo Annotator Modal -->
   <div id="annoModal" class="no-print anno-modal hidden">
     <div class="anno-topbar">
       <div class="anno-title-wrap">
-        <span>Editar Setas na Foto</span>
+        <span>Editar Setas</span>
         <span id="annoSlotLabel" class="anno-badge">Foto 1</span>
       </div>
       <div class="toolbar-actions">
-        <button type="button" id="annoUndo" class="tb-btn tb-btn-print">↩ Desfazer</button>
+        <button type="button" id="annoUndo" class="tb-btn tb-btn-print">↶ Desfazer</button>
         <button type="button" id="annoClear" class="tb-btn tb-btn-clear">Limpar</button>
-        <button type="button" id="annoCancel" class="tb-btn" style="background: #1e293b; color: #fff; border: 1px solid #475569;">Cancelar</button>
+        <button type="button" id="annoCancel" class="tb-btn tb-btn-print">Cancelar</button>
         <button type="button" id="annoSave" class="tb-btn tb-btn-wa">✓ Salvar</button>
       </div>
     </div>
-
     <div class="anno-toolbar">
       <div class="anno-tool-group">
-        <button type="button" data-tool="arrow" class="anno-tool-btn active">➜ Seta</button>
-        <button type="button" data-tool="circle" class="anno-tool-btn">◯ Círculo</button>
-        <button type="button" data-tool="text" class="anno-tool-btn">T Texto</button>
+        <button type="button" class="anno-tool-btn active" data-tool="arrow">↗ Seta</button>
+        <button type="button" class="anno-tool-btn" data-tool="circle">◯ Círculo</button>
+        <button type="button" class="anno-tool-btn" data-tool="text">T Texto</button>
       </div>
-
-      <input type="text" id="annoTextInput" value="P1" maxlength="16" class="anno-text-input" placeholder="Ex: P1, 15kN" title="Texto do rótulo" />
-
+      <input type="text" id="annoTextInput" class="anno-text-input" value="P1" placeholder="Ex.: P1, 15kN" />
       <div class="anno-color-group">
-        <button type="button" data-color="#ef4444" class="anno-color-btn active" style="background:#ef4444;" title="Vermelho"></button>
-        <button type="button" data-color="#eab308" class="anno-color-btn" style="background:#eab308;" title="Amarelo"></button>
-        <button type="button" data-color="#22c55e" class="anno-color-btn" style="background:#22c55e;" title="Verde"></button>
-        <button type="button" data-color="#2563eb" class="anno-color-btn" style="background:#2563eb;" title="Azul"></button>
-        <button type="button" data-color="#000000" class="anno-color-btn" style="background:#000000; border-color:#64748b;" title="Preto"></button>
+        <button type="button" class="anno-color-btn active" data-color="#ef4444" style="background:#ef4444;" title="Vermelho"></button>
+        <button type="button" class="anno-color-btn" data-color="#facc15" style="background:#facc15;" title="Amarelo"></button>
+        <button type="button" class="anno-color-btn" data-color="#22c55e" style="background:#22c55e;" title="Verde"></button>
+        <button type="button" class="anno-color-btn" data-color="#2563eb" style="background:#2563eb;" title="Azul"></button>
+        <button type="button" class="anno-color-btn" data-color="#0f172a" style="background:#0f172a;" title="Preto"></button>
       </div>
     </div>
-
     <div class="anno-canvas-stage">
       <canvas id="annoCanvas"></canvas>
     </div>
   </div>
 
-  <!-- Signature Canvas Modal (TST) -->
+  <!-- TST Digital Signature Modal -->
   <div id="signModal" class="no-print modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>Assinatura — Téc. Seg. Trabalho</h2>
+        <h2>Assinatura do Tec. Seg. Trabalho</h2>
         <button type="button" id="signModalClose" class="modal-close">&times;</button>
       </div>
-      <div class="modal-body" style="background: #f8fafc;">
+      <div class="modal-body">
+        <p style="margin: 0 0 8px 0; font-size: 12px; color: #475569;">Assine no quadro abaixo usando o dedo ou mouse:</p>
         <canvas id="signCanvas"></canvas>
-        <p style="font-size: 11px; color: #64748b; text-align: center; margin: 8px 0 0 0;">Assine com o dedo ou mouse no espaço acima</p>
       </div>
       <div class="modal-footer">
-        <button type="button" id="signModalClear" class="tb-btn" style="background: #e2e8f0; color: #0f172a;">Limpar</button>
-        <button type="button" id="signModalSave" class="tb-btn tb-btn-wa">Salvar Assinatura</button>
+        <button type="button" id="signModalClear" class="mini-btn mini-btn-danger" style="padding: 7px 12px; font-size: 12px;">Limpar</button>
+        <button type="button" id="signModalSave" class="tb-btn tb-btn-pdf">Salvar Assinatura</button>
       </div>
     </div>
   </div>
 
   <script>
     (() => {
-      const STORAGE_KEY = 'omega_plano_ancoragem_v4';
+      'use strict';
+
+      const STORAGE_KEY = 'plano_ancoragem_omega_v1';
       const PHOTO_SLOTS = 2;
 
       function getTodayIso() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      // Signatures (TST + Supervisor N3) + Offscreen Canvas PNG generators
+      let cachedDefaultN3Png = null;
+      let cachedOmegaLogoPng = null;
+
+      function generateDefaultN3SignaturePng() {
+        if (cachedDefaultN3Png) return cachedDefaultN3Png;
+        const c = document.createElement('canvas');
+        c.width = 840;
+        c.height = 296;
+        const ctx = c.getContext('2d');
+        ctx.scale(2, 2);
+
+        // Stamped black serif text
+        ctx.fillStyle = '#262626';
+        ctx.globalAlpha = 0.92;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 30px Georgia, "Times New Roman", serif';
+        ctx.fillText('Henrique Sacramento', 208, 42);
+        ctx.font = '600 25px Georgia, "Times New Roman", serif';
+        ctx.fillText('Supervisor N3', 210, 72);
+        ctx.font = '600 22px Georgia, "Times New Roman", serif';
+        ctx.fillText('3/79698', 210, 99);
+
+        // Sweeping blue ballpoint pen signature
+        ctx.strokeStyle = '#1e2282';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(126, 52);
+        ctx.bezierCurveTo(92, 60, 68, 82, 82, 96);
+        ctx.bezierCurveTo(96, 109, 134, 78, 152, 78);
+        ctx.bezierCurveTo(164, 78, 146, 98, 118, 116);
+        ctx.bezierCurveTo(94, 132, 74, 140, 62, 144);
+        ctx.stroke();
+
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(150, 92);
+        ctx.bezierCurveTo(168, 92, 186, 68, 210, 64);
+        ctx.bezierCurveTo(220, 62, 212, 78, 224, 76);
+        ctx.bezierCurveTo(238, 74, 246, 58, 260, 62);
+        ctx.bezierCurveTo(272, 65, 294, 50, 326, 30);
+        ctx.bezierCurveTo(352, 14, 378, 16, 386, 30);
+        ctx.bezierCurveTo(392, 42, 358, 62, 318, 76);
+        ctx.bezierCurveTo(290, 86, 272, 90, 264, 88);
+        ctx.stroke();
+
+        ctx.lineWidth = 3.8;
+        ctx.beginPath();
+        ctx.moveTo(350, 10);
+        ctx.bezierCurveTo(328, 32, 304, 54, 282, 72);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(300, 44);
+        ctx.bezierCurveTo(332, 34, 368, 30, 384, 36);
+        ctx.stroke();
+
+        cachedDefaultN3Png = c.toDataURL('image/png');
+        return cachedDefaultN3Png;
+      }
+
+      function generateOmegaLogoPng() {
+        if (cachedOmegaLogoPng) return cachedOmegaLogoPng;
+        const c = document.createElement('canvas');
+        c.width = 480;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        // Omega circle mark
+        ctx.save();
+        ctx.strokeStyle = '#9e1b32';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(82, 90, 58, 0.72 * Math.PI, 2.28 * Math.PI);
+        ctx.stroke();
+
+        // Inner silhouette & helmet
+        ctx.fillStyle = '#9e1b32';
+        ctx.beginPath();
+        ctx.arc(82, 78, 28, Math.PI, 0, false);
+        ctx.lineTo(116, 86);
+        ctx.lineTo(48, 86);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(82, 98, 20, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Omega base feet
+        ctx.fillRect(38, 134, 30, 12);
+        ctx.fillRect(96, 134, 30, 12);
+        ctx.restore();
+
+        // OMEGA SERVICE wordmark
+        ctx.fillStyle = '#9e1b32';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 58px Inter, Arial, sans-serif';
+        ctx.fillText('OMEGA', 162, 78);
+        ctx.font = '600 38px Inter, Arial, sans-serif';
+        ctx.fillText('SERVICE', 164, 128);
+
+        cachedOmegaLogoPng = c.toDataURL('image/png');
+        return cachedOmegaLogoPng;
+      }
+
+      function renderHeaderLogo() {
+        const logoImg = document.getElementById('omega-logo-img');
+        if (!logoImg) return;
+        logoImg.src = generateOmegaLogoPng();
+      }
+
+      function renderSignatures() {
+        const tstImg = document.getElementById('tstSignImg');
+        const tstPlaceholder = document.getElementById('tstSignPlaceholder');
+        if (state.tstSign) {
+          tstImg.src = state.tstSign;
+          tstImg.classList.remove('hidden');
+          tstPlaceholder.classList.add('hidden');
+        } else {
+          tstImg.classList.add('hidden');
+          tstPlaceholder.classList.remove('hidden');
+        }
+
+        const n3Img = document.getElementById('n3-sig-img');
+        const btnToggle = document.getElementById('btnToggleSupStamp');
+
+        if (!state.supVisible) {
+          n3Img.classList.add('hidden');
+          btnToggle.textContent = 'Exibir Carimbo';
+        } else {
+          n3Img.src = state.supCustomImg || generateDefaultN3SignaturePng();
+          n3Img.classList.remove('hidden');
+          btnToggle.textContent = 'Ocultar Carimbo';
+        }
+      }
+
+      async function waitForImagesLoaded(container) {
+        const imgs = Array.from(container.querySelectorAll('img')).filter((img) => !img.classList.contains('hidden') && img.getAttribute('src'));
+        await Promise.all(imgs.map((img) => {
+          if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+          return new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+            setTimeout(resolve, 600);
+          });
+        }));
       }
 
       function normalizeToIso(val) {
@@ -1646,39 +1774,6 @@
         showToast('Anotações salvas na foto!');
       };
 
-      // Signatures (TST + Supervisor N3)
-      function renderSignatures() {
-        const tstImg = document.getElementById('tstSignImg');
-        const tstPlaceholder = document.getElementById('tstSignPlaceholder');
-        if (state.tstSign) {
-          tstImg.src = state.tstSign;
-          tstImg.classList.remove('hidden');
-          tstPlaceholder.classList.add('hidden');
-        } else {
-          tstImg.classList.add('hidden');
-          tstPlaceholder.classList.remove('hidden');
-        }
-
-        const supSvg = document.getElementById('supDefaultSvg');
-        const supCustom = document.getElementById('supCustomImg');
-        const btnToggle = document.getElementById('btnToggleSupStamp');
-
-        if (!state.supVisible) {
-          supSvg.classList.add('hidden');
-          supCustom.classList.add('hidden');
-          btnToggle.textContent = 'Exibir Carimbo';
-        } else if (state.supCustomImg) {
-          supSvg.classList.add('hidden');
-          supCustom.src = state.supCustomImg;
-          supCustom.classList.remove('hidden');
-          btnToggle.textContent = 'Ocultar Carimbo';
-        } else {
-          supCustom.classList.add('hidden');
-          supSvg.classList.remove('hidden');
-          btnToggle.textContent = 'Ocultar Carimbo';
-        }
-      }
-
       // TST Signature Modal (Unified Pointer Events)
       const signModal = document.getElementById('signModal');
       const signCanvas = document.getElementById('signCanvas');
@@ -1809,6 +1904,10 @@
       async function generatePdfBlob() {
         const el = document.getElementById('a4-page');
         updateDateMirror();
+        renderHeaderLogo();
+        renderSignatures();
+        await waitForImagesLoaded(el);
+
         document.body.classList.add('exporting-pdf');
         el.classList.add('exporting-pdf');
         try {
@@ -1816,7 +1915,7 @@
             margin: 0,
             filename: getFileName(),
             image: { type: 'jpeg', quality: 0.92 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0 },
+            html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', scrollY: 0 },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
             pagebreak: { mode: ['avoid-all'] }
           }).from(el).outputPdf('blob');
@@ -1911,6 +2010,7 @@
       };
 
       // Boot
+      renderHeaderLogo();
       syncFormFromState();
     })();
   </script>
